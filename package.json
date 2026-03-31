@@ -1,0 +1,11 @@
+{
+  "name": "traceable-todo",
+  "private": true,
+  "scripts": {
+    "dev:backend": "pnpm --filter backend dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "build:frontend": "pnpm --filter frontend build",
+    "deploy:backend": "pnpm --filter backend deploy",
+    "test": "pnpm --filter backend test"
+  }
+}
