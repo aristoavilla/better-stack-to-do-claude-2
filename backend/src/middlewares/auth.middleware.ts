@@ -20,7 +20,7 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: AuthV
 
     const token = authHeader.slice(7)
     try {
-      const payload = await verify(token, c.env.JWT_SECRET)
+      const payload = await verify(token, c.env.JWT_SECRET, 'HS256')
       c.set('userId', String(payload.sub))
       c.set('userEmail', String(payload.email))
       await next()

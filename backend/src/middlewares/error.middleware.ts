@@ -29,5 +29,5 @@ export function errorMiddleware(err: Error, c: Context) {
     stack: err.stack,
   }))
 
-  return c.json({ error: err.message, traceId }, status)
+  return c.json({ error: err.message, traceId }, status as any)
 }

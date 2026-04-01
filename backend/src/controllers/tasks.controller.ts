@@ -37,7 +37,7 @@ export async function updateTask(c: AppContext) {
   const taskId = c.req.param('id')
   const input = await c.req.json<UpdateTaskInput>()
   const service = getTasksService(c)
-  const task = await service.update(taskId, userId, input)
+  const task = await service.update(taskId!, userId, input)
   return c.json({ data: task })
 }
 
@@ -46,7 +46,7 @@ export async function updateTaskStatus(c: AppContext) {
   const taskId = c.req.param('id')
   const { status } = await c.req.json<{ status: string }>()
   const service = getTasksService(c)
-  const task = await service.updateStatus(taskId, userId, status)
+  const task = await service.updateStatus(taskId!, userId, status)
   return c.json({ data: task })
 }
 
@@ -54,6 +54,6 @@ export async function deleteTask(c: AppContext) {
   const userId = c.get('userId')
   const taskId = c.req.param('id')
   const service = getTasksService(c)
-  await service.remove(taskId, userId)
+  await service.remove(taskId!, userId)
   return c.body(null, 204)
 }
