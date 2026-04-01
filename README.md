@@ -90,7 +90,7 @@ pnpm dev:frontend
 2. Import in [Vercel](https://vercel.com) → set **Root Directory** to `frontend/`
 3. Add environment variable: `VITE_API_URL=https://your-worker.workers.dev`
 4. Deploy
-
+x
 ---
 
 ## Demo Accounts

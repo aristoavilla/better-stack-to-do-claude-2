@@ -6,16 +6,24 @@ import type { Env } from '../types'
  * Exports spans to Better Stack via their OTLP HTTP endpoint.
  * The Bearer token authenticates to your Better Stack tracing source.
  */
-export const resolveConfig: ResolveConfigFn = (env: Env) => ({
-  exporter: {
-    url: env.OTEL_EXPORTER_OTLP_ENDPOINT,
-    headers: {
-      Authorization: `Bearer ${env.BETTER_STACK_SOURCE_TOKEN}`,
+export const resolveConfig: ResolveConfigFn = (env: Env) => {
+  const serviceName = env.OTEL_SERVICE_NAME || 'traceable-todo-api'
+  const hasRealEndpoint =
+    env.OTEL_EXPORTER_OTLP_ENDPOINT?.startsWith('https://') &&
+    !!env.BETTER_STACK_SOURCE_TOKEN
+
+  if (!hasRealEndpoint) {
+    // No valid OTLP endpoint — disable export (local dev / placeholder creds)
+    return { spanProcessors: [], service: { name: serviceName } }
+  }
+
+  return {
+    exporter: {
+      url: `${env.OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces`,
+      headers: { Authorization: `Bearer ${env.BETTER_STACK_SOURCE_TOKEN}` },
     },
-  },
-  service: {
-    name: env.OTEL_SERVICE_NAME || 'traceable-todo-api',
-  },
-})
+    service: { name: serviceName },
+  }
+}
 
 export { instrument }

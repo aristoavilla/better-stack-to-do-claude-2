@@ -1,8 +1,7 @@
 import type { Context } from 'hono'
 import { TasksService } from '../services/tasks.service'
 import { createLogger } from '../observability/logger'
-import { neon } from '@neondatabase/serverless'
-import { drizzle } from 'drizzle-orm/neon-http'
+import { createDb } from '../db'
 import type { Env } from '../types'
 import type { AuthVariables } from '../middlewares/auth.middleware'
 import type { CreateTaskInput, UpdateTaskInput } from '@traceable/shared'
@@ -10,10 +9,7 @@ import type { CreateTaskInput, UpdateTaskInput } from '@traceable/shared'
 type AppContext = Context<{ Bindings: Env; Variables: AuthVariables }>
 
 function getTasksService(c: AppContext) {
-  const sql = neon(c.env.DATABASE_URL)
-  const db = drizzle(sql)
-  const logger = createLogger(c.env)
-  return new TasksService(db as any, c.env.TASK_QUEUE, logger)
+  return new TasksService(createDb(c.env) as any, c.env.TASK_QUEUE, createLogger(c.env, c.executionCtx))
 }
 
 export async function listTasks(c: AppContext) {

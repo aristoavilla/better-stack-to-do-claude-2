@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash /home/aristo/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.6/skills/brainstorming/scripts/start-server.sh --project-dir /home/aristo/dev/better-stack-to-do-claude-2)",
+      "Bash(git -C /home/aristo/dev/better-stack-to-do-claude-2 log --oneline)",
+      "Bash(pnpm approve-builds:*)"
+    ]
+  }
+}

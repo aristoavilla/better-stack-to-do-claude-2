@@ -8,8 +8,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/seed.ts"
+    "db:migrate": "dotenv -e .dev.vars -- drizzle-kit migrate",
+    "db:seed": "dotenv -e .dev.vars -- tsx src/seed.ts"
   },
   "dependencies": {
     "@microlabs/otel-cf-workers": "^1.0.0-rc.48",
@@ -21,10 +21,11 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.0.0",
+    "dotenv-cli": "^11.0.0",
     "drizzle-kit": "^0.21.0",
     "tsx": "^4.7.0",
     "typescript": "^5.4.0",
     "vitest": "^1.5.0",
-    "wrangler": "^3.50.0"
+    "wrangler": "^4.79.0"
   }
 }

@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { routePath } from 'hono/route'
+import { trace } from '@opentelemetry/api'
 import { instrument, resolveConfig } from './observability/otel'
 import { createLogger } from './observability/logger'
-import { recordDuration } from './observability/metrics'
+import { recordDuration, sendRequestMetrics } from './observability/metrics'
 import { errorMiddleware } from './middlewares/error.middleware'
 import authRoutes from './routes/auth'
 import taskRoutes from './routes/tasks'
@@ -20,15 +22,32 @@ app.use('*', cors({
   allowHeaders: ['Content-Type', 'Authorization'],
 }))
 
+// Name the active OTel span with method + matched route path (e.g. "GET /api/tasks/:id")
+app.use('*', async (c, next) => {
+  await next()
+  const span = trace.getActiveSpan()
+  if (span) {
+    const route = routePath(c) ?? c.req.path
+    span.updateName(`${c.req.method} ${route}`)
+    span.setAttribute('http.route', route)
+  }
+})
+
 // Request logging + duration tracking
 app.use('*', async (c, next) => {
   const start = Date.now()
-  const logger = createLogger(c.env)
+  const logger = createLogger(c.env, c.executionCtx)
   logger.info({ message: 'Request received', method: c.req.method, path: c.req.path })
 
   await next()
 
-  recordDuration(start)
+  const durationMs = recordDuration(start)
+  sendRequestMetrics(c.env, c.executionCtx, {
+    method: c.req.method,
+    path: c.req.path,
+    status: c.res.status,
+    durationMs,
+  })
   logger.info({ message: 'Response sent', status: c.res.status })
 })
 
@@ -59,9 +78,9 @@ const worker = {
   async queue(
     batch: MessageBatch<QueueMessage>,
     env: Env,
-    _ctx: ExecutionContext
+    ctx: ExecutionContext
   ): Promise<void> {
-    const logger = createLogger(env)
+    const logger = createLogger(env, ctx)
 
     for (const message of batch.messages) {
       try {

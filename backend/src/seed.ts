@@ -18,16 +18,18 @@ const seeds = [
   { email: 'admin@traceable.app', password: 'admin1234' },
 ]
 
-for (const seed of seeds) {
-  const existing = await db.select().from(users).where(eq(users.email, seed.email))
-  if (existing.length === 0) {
-    const hashed = await hashPassword(seed.password)
-    await db.insert(users).values({ email: seed.email, password: hashed })
-    console.log(`Created ${seed.email}`)
-  } else {
-    console.log(`Skipped ${seed.email} (already exists)`)
+;(async () => {
+  for (const seed of seeds) {
+    const existing = await db.select().from(users).where(eq(users.email, seed.email))
+    if (existing.length === 0) {
+      const hashed = await hashPassword(seed.password)
+      await db.insert(users).values({ email: seed.email, password: hashed })
+      console.log(`Created ${seed.email}`)
+    } else {
+      console.log(`Skipped ${seed.email} (already exists)`)
+    }
   }
-}
 
-console.log('Seed complete.')
-process.exit(0)
+  console.log('Seed complete.')
+  process.exit(0)
+})()
