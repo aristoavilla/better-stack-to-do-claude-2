@@ -5,9 +5,10 @@ import { api } from '../services/api'
 interface AuthContextValue {
   token: string | null
   user: User | null
-  login:    (email: string, password: string) => Promise<void>
-  register: (email: string, password: string) => Promise<void>
-  logout:   () => void
+  login:           (email: string, password: string) => Promise<void>
+  loginWithToken:  (token: string, user: User) => void
+  register:        (email: string, password: string) => Promise<void>
+  logout:          () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -29,6 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data.user)
   }, [])
 
+  const loginWithToken = useCallback((token: string, user: User) => {
+    localStorage.setItem('token', token)
+    localStorage.setItem('user', JSON.stringify(user))
+    setToken(token)
+    setUser(user)
+  }, [])
+
   const register = useCallback(async (email: string, password: string) => {
     const res = await api.auth.register(email, password)
     localStorage.setItem('token', res.data.token)
@@ -45,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ token, user, login, register, logout }}>
+    <AuthContext.Provider value={{ token, user, login, loginWithToken, register, logout }}>
       {children}
     </AuthContext.Provider>
   )
