@@ -33,6 +33,14 @@ export const api = {
       request<ApiResponse<AuthResponse>>('/api/auth/login', {
         method: 'POST', body: JSON.stringify({ email, password }),
       }),
+    sendOtp: (email: string) =>
+      request<ApiResponse<{ message: string }>>('/api/auth/otp/send', {
+        method: 'POST', body: JSON.stringify({ email }),
+      }),
+    verifyOtp: (email: string, code: string) =>
+      request<ApiResponse<AuthResponse>>('/api/auth/otp/verify', {
+        method: 'POST', body: JSON.stringify({ email, code }),
+      }),
   },
   tasks: {
     list: (token: string) =>
