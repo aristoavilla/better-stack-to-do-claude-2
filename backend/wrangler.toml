@@ -6,6 +6,10 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 OTEL_SERVICE_NAME = "traceable-todo-api"
 
+[[kv_namespaces]]
+binding = "OTP_STORE"
+id = "YOUR_KV_ID"
+
 [[queues.producers]]
 queue = "task-queue"
 binding = "TASK_QUEUE"

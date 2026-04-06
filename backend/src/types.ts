@@ -7,4 +7,7 @@ export interface Env {
   OTEL_EXPORTER_OTLP_ENDPOINT: string
   OTEL_SERVICE_NAME: string
   TASK_QUEUE: Queue<QueueMessage>
+  OTP_STORE: KVNamespace
+  RESEND_API_KEY: string
+  RESEND_FROM_EMAIL: string
 }
