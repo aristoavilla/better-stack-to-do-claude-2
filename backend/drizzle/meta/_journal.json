@@ -8,6 +8,13 @@
       "when": 1775014951002,
       "tag": "0000_familiar_loners",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1775480269952,
+      "tag": "0001_peaceful_katie_power",
+      "breakpoints": true
     }
   ]
 }

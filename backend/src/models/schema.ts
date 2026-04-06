@@ -3,7 +3,7 @@ import { pgTable, uuid, text, timestamp, integer, jsonb } from 'drizzle-orm/pg-c
 export const users = pgTable('users', {
   id:        uuid('id').primaryKey().defaultRandom(),
   email:     text('email').unique().notNull(),
-  password:  text('password').notNull(),
+  password:  text('password'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
