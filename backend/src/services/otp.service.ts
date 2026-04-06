@@ -33,7 +33,9 @@ export class OtpService {
       try {
         span.setAttribute('user.email', email)
 
-        const code = String(Math.floor(100000 + Math.random() * 900000))
+        const array = new Uint32Array(1)
+        crypto.getRandomValues(array)
+        const code = String(100000 + (array[0] % 900000)).padStart(6, '0')
 
         await this.kv.put(this.kvKey(email), code, { expirationTtl: 600 })
 
