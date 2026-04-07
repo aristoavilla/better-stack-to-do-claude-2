@@ -8,7 +8,7 @@ OTEL_SERVICE_NAME = "traceable-todo-api"
 
 [[kv_namespaces]]
 binding = "OTP_STORE"
-id = "YOUR_KV_ID"
+id = "3496e4d33da1438e9ea752dccb514d37"
 
 [[queues.producers]]
 queue = "task-queue"
