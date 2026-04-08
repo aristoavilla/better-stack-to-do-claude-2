@@ -133,9 +133,10 @@ export class TasksService {
             dbSpan.setAttribute('db.system', 'postgresql')
             dbSpan.setAttribute('db.operation', 'update')
             dbSpan.setAttribute('db.table', 'tasks')
+            const { dueDate, ...rest } = input
             const [r] = await (this.db as any)
               .update(tasks)
-              .set({ ...input, updatedAt: new Date() })
+              .set({ ...rest, ...(dueDate !== undefined ? { dueDate: dueDate ? new Date(dueDate) : null } : {}), updatedAt: new Date() })
               .where(and(eq(tasks.id, taskId), eq(tasks.userId, userId)))
               .returning()
             return r
