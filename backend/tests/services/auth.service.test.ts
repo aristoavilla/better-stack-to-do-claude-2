@@ -13,12 +13,17 @@ const mockLogger = {
   warn: vi.fn(),
 }
 
+const mockMailService = {
+  sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
+}
+
 describe('AuthService', () => {
   let service: AuthService
 
   beforeEach(() => {
     vi.clearAllMocks()
-    service = new AuthService(mockDb as any, 'test-jwt-secret', mockLogger as any)
+    mockMailService.sendWelcomeEmail.mockResolvedValue(undefined)
+    service = new AuthService(mockDb as any, 'test-jwt-secret', mockLogger as any, mockMailService as any)
   })
 
   describe('register', () => {
@@ -57,6 +62,27 @@ describe('AuthService', () => {
       const result = await service.register('new@test.com', 'password123')
       expect(result.token).toBeTruthy()
       expect(result.user.email).toBe('new@test.com')
+    })
+
+    it('sends a welcome email after successful registration', async () => {
+      mockDb.select.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([]),
+        }),
+      })
+      const newUser: UserRow = {
+        id: 'uuid-2', email: 'new@test.com',
+        password: 'hashed', createdAt: new Date(),
+      }
+      mockDb.insert.mockReturnValue({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([newUser]),
+        }),
+      })
+
+      await service.register('new@test.com', 'password123')
+      expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledOnce()
+      expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledWith('new@test.com')
     })
   })
 
