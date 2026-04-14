@@ -1,17 +1,22 @@
 import type { Context } from 'hono'
 import { OtpService } from '../services/otp.service'
+import { MailService } from '../mail/mail.service'
 import { createLogger } from '../observability/logger'
 import { createDb } from '../db'
 import type { Env } from '../types'
 
 function getOtpService(c: Context<{ Bindings: Env }>) {
+  const mailService = new MailService(
+    createDb(c.env) as any,
+    c.env.EMAIL_QUEUE,
+    createLogger(c.env, c.executionCtx),
+  )
   return new OtpService(
     createDb(c.env) as any,
     c.env.OTP_STORE,
     c.env.JWT_SECRET,
-    c.env.RESEND_FROM_EMAIL,
     createLogger(c.env, c.executionCtx),
-    c.env.RESEND_API_KEY,
+    mailService,
   )
 }
 

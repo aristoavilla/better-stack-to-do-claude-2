@@ -1,11 +1,22 @@
 import type { Context } from 'hono'
 import { AuthService } from '../services/auth.service'
+import { MailService } from '../mail/mail.service'
 import { createLogger } from '../observability/logger'
 import { createDb } from '../db'
 import type { Env } from '../types'
 
 function getAuthService(c: Context<{ Bindings: Env }>) {
-  return new AuthService(createDb(c.env) as any, c.env.JWT_SECRET, createLogger(c.env, c.executionCtx))
+  const mailService = new MailService(
+    createDb(c.env) as any,
+    c.env.EMAIL_QUEUE,
+    createLogger(c.env, c.executionCtx),
+  )
+  return new AuthService(
+    createDb(c.env) as any,
+    c.env.JWT_SECRET,
+    createLogger(c.env, c.executionCtx),
+    mailService,
+  )
 }
 
 export async function register(c: Context<{ Bindings: Env }>) {
