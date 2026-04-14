@@ -17,10 +17,8 @@ const mockKv = {
   delete: vi.fn().mockResolvedValue(undefined),
 }
 
-const mockResend = {
-  emails: {
-    send: vi.fn().mockResolvedValue({ id: 'email-id' }),
-  },
+const mockMailService = {
+  sendOtpEmail: vi.fn().mockResolvedValue(undefined),
 }
 
 const mockLogger = {
@@ -29,32 +27,26 @@ const mockLogger = {
   warn: vi.fn(),
 }
 
-vi.mock('resend', () => ({
-  Resend: vi.fn().mockImplementation(() => mockResend),
-}))
-
 function makeService() {
   return new OtpService(
     mockDb as any,
     mockKv as any,
     'test-jwt-secret',
-    'noreply@test.com',
     mockLogger,
-    're_test_key',
+    mockMailService as any,
   )
 }
 
 describe('OtpService', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    // Reset chained mocks after clearAllMocks
     mockDb.select.mockReturnValue({ from: mockFrom })
     mockFrom.mockReturnValue({ where: mockWhere })
     mockDb.insert.mockReturnValue({ values: mockValues })
     mockValues.mockReturnValue({ returning: mockReturning })
     mockKv.put.mockResolvedValue(undefined)
     mockKv.delete.mockResolvedValue(undefined)
-    mockResend.emails.send.mockResolvedValue({ id: 'email-id' })
+    mockMailService.sendOtpEmail.mockResolvedValue(undefined)
   })
 
   describe('sendOtp', () => {
@@ -69,15 +61,14 @@ describe('OtpService', () => {
       expect(opts).toEqual({ expirationTtl: 600 })
     })
 
-    it('sends email via Resend', async () => {
+    it('sends email via MailService', async () => {
       const service = makeService()
       await service.sendOtp('test@example.com')
 
-      expect(mockResend.emails.send).toHaveBeenCalledOnce()
-      const call = mockResend.emails.send.mock.calls[0][0]
-      expect(call.to).toEqual(['test@example.com'])
-      expect(call.from).toBe('noreply@test.com')
-      expect(call.text).toContain('Your login code is:')
+      expect(mockMailService.sendOtpEmail).toHaveBeenCalledOnce()
+      const [email, code] = mockMailService.sendOtpEmail.mock.calls[0]
+      expect(email).toBe('test@example.com')
+      expect(code).toMatch(/^\d{6}$/)
     })
   })
 
@@ -115,7 +106,7 @@ describe('OtpService', () => {
 
     it('auto-creates user when not found', async () => {
       mockKv.get.mockResolvedValue('123456')
-      mockWhere.mockResolvedValue([]) // no existing user
+      mockWhere.mockResolvedValue([])
       mockReturning.mockResolvedValue([{ id: 'user-uuid', email: 'test@example.com', createdAt: new Date() }])
       const service = makeService()
       const result = await service.verifyOtp('test@example.com', '123456')

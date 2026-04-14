@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm'
 import { sign } from 'hono/jwt'
-import { Resend } from 'resend'
 import { trace, SpanStatusCode } from '@opentelemetry/api'
 import { users } from '../models/schema'
+import type { MailService } from '../mail/mail.service'
 import type { AuthResponse } from '@traceable/shared'
 
 type Db = { select: Function; insert: Function }
@@ -11,18 +11,13 @@ type Logger = { info: Function; error: Function; warn: Function }
 const tracer = trace.getTracer('otp.service')
 
 export class OtpService {
-  private resend: Resend
-
   constructor(
     private db: Db,
     private kv: KVNamespace,
     private jwtSecret: string,
-    private fromEmail: string,
     private logger: Logger,
-    resendApiKey: string,
-  ) {
-    this.resend = new Resend(resendApiKey)
-  }
+    private mailService: MailService,
+  ) {}
 
   private kvKey(email: string) {
     return `otp:${email}`
@@ -38,13 +33,7 @@ export class OtpService {
         const code = String(100000 + (array[0] % 900000)).padStart(6, '0')
 
         await this.kv.put(this.kvKey(email), code, { expirationTtl: 600 })
-
-        await this.resend.emails.send({
-          from: this.fromEmail,
-          to: [email],
-          subject: 'Your Traceable login code',
-          text: `Your login code is: ${code}\n\nIt expires in 10 minutes.\n\nIf you did not request this, ignore this email.`,
-        })
+        await this.mailService.sendOtpEmail(email, code)
 
         this.logger.info({ message: 'OTP sent', email })
       } catch (err) {
