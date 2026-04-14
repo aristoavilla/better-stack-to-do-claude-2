@@ -59,3 +59,7 @@ export interface QueueMessage {
   action: 'task.created' | 'task.updated' | 'task.deleted'
   traceContext: Record<string, string>
 }
+
+export interface EmailQueueMessage {
+  emailId: string
+}
