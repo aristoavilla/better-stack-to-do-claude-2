@@ -9,8 +9,9 @@ import { errorMiddleware } from './middlewares/error.middleware'
 import authRoutes from './routes/auth'
 import taskRoutes from './routes/tasks'
 import { processQueueMessage } from './services/queue.consumer'
+import { processEmailMessage } from './mail/mail.worker'
 import type { Env } from './types'
-import type { QueueMessage } from '@traceable/shared'
+import type { QueueMessage, EmailQueueMessage } from '@traceable/shared'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -76,19 +77,31 @@ const worker = {
   fetch: app.fetch,
 
   async queue(
-    batch: MessageBatch<QueueMessage>,
+    batch: MessageBatch<QueueMessage | EmailQueueMessage>,
     env: Env,
     ctx: ExecutionContext
   ): Promise<void> {
     const logger = createLogger(env, ctx)
 
-    for (const message of batch.messages) {
-      try {
-        await processQueueMessage(message.body, logger)
-        message.ack()
-      } catch (err) {
-        logger.error({ message: 'Message failed, will retry', error: String(err) })
-        message.retry()
+    if (batch.queue === 'email-queue') {
+      for (const message of batch.messages) {
+        try {
+          await processEmailMessage(message.body as EmailQueueMessage, env, logger)
+          message.ack()
+        } catch (err) {
+          logger.error({ message: 'Email message failed, will retry', error: String(err) })
+          message.retry()
+        }
+      }
+    } else {
+      for (const message of batch.messages) {
+        try {
+          await processQueueMessage(message.body as QueueMessage, logger)
+          message.ack()
+        } catch (err) {
+          logger.error({ message: 'Message failed, will retry', error: String(err) })
+          message.retry()
+        }
       }
     }
   },
