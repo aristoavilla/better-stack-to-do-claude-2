@@ -15,6 +15,13 @@
       "when": 1775480269952,
       "tag": "0001_peaceful_katie_power",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1776179316019,
+      "tag": "0002_lying_gateway",
+      "breakpoints": true
     }
   ]
 }
