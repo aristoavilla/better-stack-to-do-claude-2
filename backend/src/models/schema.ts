@@ -21,7 +21,20 @@ export const tasks = pgTable('tasks', {
   updatedAt:   timestamp('updated_at').defaultNow().notNull(),
 })
 
+export const emails = pgTable('emails', {
+  id:        uuid('id').primaryKey().defaultRandom(),
+  to:        text('to').notNull(),
+  template:  text('template').notNull(),
+  data:      jsonb('data').$type<Record<string, string>>().notNull(),
+  status:    text('status').notNull().default('queued'),
+  error:     text('error'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+
 export type UserRow  = typeof users.$inferSelect
 export type TaskRow  = typeof tasks.$inferSelect
 export type NewTask  = typeof tasks.$inferInsert
 export type NewUser  = typeof users.$inferInsert
+export type EmailRow = typeof emails.$inferSelect
+export type NewEmail = typeof emails.$inferInsert
