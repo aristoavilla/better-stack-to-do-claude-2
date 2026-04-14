@@ -1,4 +1,4 @@
-import type { QueueMessage } from '@traceable/shared'
+import type { QueueMessage, EmailQueueMessage } from '@traceable/shared'
 
 export interface Env {
   DATABASE_URL: string
@@ -7,6 +7,7 @@ export interface Env {
   OTEL_EXPORTER_OTLP_ENDPOINT: string
   OTEL_SERVICE_NAME: string
   TASK_QUEUE: Queue<QueueMessage>
+  EMAIL_QUEUE: Queue<EmailQueueMessage>
   OTP_STORE: KVNamespace
   RESEND_API_KEY: string
   RESEND_FROM_EMAIL: string

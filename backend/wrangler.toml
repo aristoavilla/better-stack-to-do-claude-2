@@ -14,7 +14,16 @@ id = "3496e4d33da1438e9ea752dccb514d37"
 queue = "task-queue"
 binding = "TASK_QUEUE"
 
+[[queues.producers]]
+queue = "email-queue"
+binding = "EMAIL_QUEUE"
+
 [[queues.consumers]]
 queue = "task-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[queues.consumers]]
+queue = "email-queue"
 max_batch_size = 10
 max_batch_timeout = 30
