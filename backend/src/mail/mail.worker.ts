@@ -3,7 +3,7 @@ import { Resend } from 'resend'
 import { trace, SpanStatusCode } from '@opentelemetry/api'
 import { emails } from '../models/schema'
 import { createDb } from '../db'
-import { renderTemplate } from './templates'
+import { welcomeTemplate, otpTemplate } from './templates'
 import type { EmailQueueMessage } from '@traceable/shared'
 import type { Env } from '../types'
 
@@ -30,12 +30,15 @@ export async function processEmailMessage(
 
       if (!row) throw new Error(`Email record not found: ${msg.emailId}`)
 
-      const { subject, text } = renderTemplate(row.template, row.data as Record<string, string>)
+      const { subject, html, text } = row.template === 'welcome'
+        ? welcomeTemplate(row.data as { email: string })
+        : otpTemplate(row.data as { code: string })
 
       await resend.emails.send({
         from: env.RESEND_FROM_EMAIL,
         to: [row.to],
         subject,
+        html,
         text,
       })
 

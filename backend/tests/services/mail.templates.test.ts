@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { renderTemplate } from '../../src/mail/templates'
+import { renderTemplate } from '../../src/mail/templates2'
 
 describe('renderTemplate', () => {
   it('renders the otp template with code interpolated', () => {

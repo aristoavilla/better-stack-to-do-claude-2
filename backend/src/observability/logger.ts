@@ -92,6 +92,6 @@ export function createLogger(env: Env, ctx?: ExecutionContext) {
     info(fields: Record<string, unknown>)  { ship('info',  fields) },
     warn(fields: Record<string, unknown>)  { ship('warn',  fields) },
     error(fields: Record<string, unknown>) { ship('error', fields) },
-flush(): Promise<void> { return Promise.resolve() },
+    flush(): Promise<void> { return Promise.resolve() },
   }
 }
