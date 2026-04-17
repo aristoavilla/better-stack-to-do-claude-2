@@ -1,4 +1,4 @@
-import { trace, SpanStatusCode } from '@opentelemetry/api'
+import { trace, context, propagation, SpanStatusCode } from '@opentelemetry/api'
 import { emails } from '../models/schema'
 import type { EmailQueueMessage } from '@traceable/shared'
 
@@ -26,7 +26,10 @@ export class MailService {
           .values({ to, template, data, status: 'queued' })
           .returning()
 
-        await this.queue.send({ emailId: row.id })
+        const traceContext: Record<string, string> = {}
+        propagation.inject(context.active(), traceContext)
+
+        await this.queue.send({ emailId: row.id, traceContext })
 
         this.logger.info({ message: 'Email queued', emailId: row.id, template, to })
         span.setStatus({ code: SpanStatusCode.OK })

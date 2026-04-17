@@ -62,4 +62,5 @@ export interface QueueMessage {
 
 export interface EmailQueueMessage {
   emailId: string
+  traceContext: Record<string, string>
 }

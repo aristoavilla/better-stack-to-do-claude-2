@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { Resend } from 'resend'
-import { trace, SpanStatusCode } from '@opentelemetry/api'
+import { trace, context, propagation, SpanStatusCode } from '@opentelemetry/api'
 import { emails } from '../models/schema'
 import { createDb } from '../db'
 import { welcomeTemplate, otpTemplate } from './templates'
@@ -9,14 +9,19 @@ import type { Env } from '../types'
 
 type Logger = { info: Function; error: Function; warn: Function }
 
-const tracer = trace.getTracer('mail.worker')
-
 export async function processEmailMessage(
   msg: EmailQueueMessage,
   env: Env,
   logger: Logger,
 ): Promise<void> {
-  return tracer.startActiveSpan('mail.worker.process', async (span) => {
+  // Must be obtained inside the function so it resolves to the WorkerTracer
+  // set up by @microlabs/otel-cf-workers at invocation time.
+  const tracer = trace.getTracer('mail.worker')
+
+  const parentContext = propagation.extract(context.active(), msg.traceContext)
+  const remoteSpanCtx = trace.getSpanContext(parentContext)
+
+  return tracer.startActiveSpan('mail.worker.process', {}, parentContext, async (span) => {
     const db = createDb(env)
     const resend = new Resend(env.RESEND_API_KEY)
 
@@ -66,6 +71,12 @@ export async function processEmailMessage(
       throw err
     } finally {
       span.end()
+      // Flush spans belonging to the originating HTTP trace before the Worker exits.
+      // The queue handler only auto-flushes its own traceId; cross-trace spans need
+      // an explicit flush so they are exported and appear in the HTTP trace in Better Stack.
+      if (remoteSpanCtx?.traceId) {
+        await (tracer as any).forceFlush?.(remoteSpanCtx.traceId)
+      }
     }
   })
 }
